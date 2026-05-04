@@ -157,9 +157,20 @@ curl -sS -X DELETE "$ZUU_BRIEF_API/api/admin/specs/$ID" -H "X-Admin-Token: $ZUU_
         { "id": "q6", "type": "number",      "label": "...", "min": 0, "max": 100 },
         { "id": "q7", "type": "date",        "label": "..." },
         { "id": "q8", "type": "radio",       "label": "...", "options": ["A","B"], "cols": 2 },
+        { "id": "q8b", "type": "checkboxes", "label": "...", "options": ["A","B"], "allowOther": true },
         { "id": "q9", "type": "checkboxes",  "label": "...", "options": ["A","B","C"] },
         { "id": "qA", "type": "range",       "label": "...", "min": 1, "max": 10 },
-        { "id": "qB", "type": "repeater",    "label": "..." },
+        { "id": "qB", "type": "repeater",    "label": "...", "min": 1, "max": 5 },
+        { "id": "qB2", "type": "repeater",   "label": "Tools",
+          "fields": [
+            { "id": "tool", "label": "Narzędzie", "placeholder": "np. Google Tag Manager" },
+            { "id": "code", "label": "ID / kod",  "placeholder": "np. GTM-XXXXXX" }
+          ] },
+        { "id": "qD", "type": "group",       "label": "Dane do faktur",
+          "fields": [
+            { "id": "nip",   "type": "text",  "label": "NIP" },
+            { "id": "email", "type": "email", "label": "E-mail" }
+          ] },
         { "id": "qC", "type": "textarea",    "label": "...", "showIf": { "id": "q8", "value": "A" } }
       ]
     }
@@ -168,6 +179,12 @@ curl -sS -X DELETE "$ZUU_BRIEF_API/api/admin/specs/$ID" -H "X-Admin-Token: $ZUU_
 ```
 
 `showIf`: include a question only when another question's value equals `value`. Use it to ask follow-ups without bloating the form.
+
+`repeater` rows: by default each row is a single text input and the answer is a `string[]`. Add `fields: [{ id, label, placeholder? }, …]` to make a row a small group of labeled inputs — the answer becomes `Array<{ [field.id]: string }>`. Use this for paired data like *tool + code* or *role + name*. `min` / `max` cap row count regardless of mode.
+
+`group` vs `repeater` vs separate questions: pick `group` when several inputs are conceptually one logical question (invoice data → NIP + email + phone), submit as `{ [field.id]: value }`. Pick `repeater` (with `fields`) when the same shape repeats N times (a list of tools, a list of contacts). Pick separate top-level questions when the inputs are unrelated and may want independent `showIf` / `required` rules. Group sub-fields use atomic types (`text` / `textarea` / `email` / `tel` / `url` / `number` / `date`); nesting groups is rejected.
+
+`allowOther` on `radio` / `checkboxes`: replaces the manual two-question + `showIf` idiom. Set `q.allowOther: true` (and optional `q.otherLabel`, default `"Inne"`) and the runtime auto-appends a virtual marker option that reveals an inline text input. The custom text is stored at sibling answer key `<q.id>__other` — same shape the manual idiom produced, so existing consumers see no schema change. Don't add `"Inne"` to `options` manually when using `allowOther`.
 
 ## Authoring workflow
 
