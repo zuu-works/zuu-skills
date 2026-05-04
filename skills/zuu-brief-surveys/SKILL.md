@@ -159,7 +159,12 @@ curl -sS -X DELETE "$ZUU_BRIEF_API/api/admin/specs/$ID" -H "X-Admin-Token: $ZUU_
         { "id": "q8", "type": "radio",       "label": "...", "options": ["A","B"], "cols": 2 },
         { "id": "q9", "type": "checkboxes",  "label": "...", "options": ["A","B","C"] },
         { "id": "qA", "type": "range",       "label": "...", "min": 1, "max": 10 },
-        { "id": "qB", "type": "repeater",    "label": "..." },
+        { "id": "qB", "type": "repeater",    "label": "...", "min": 1, "max": 5 },
+        { "id": "qB2", "type": "repeater",   "label": "Tools",
+          "fields": [
+            { "id": "tool", "label": "Narzędzie", "placeholder": "np. Google Tag Manager" },
+            { "id": "code", "label": "ID / kod",  "placeholder": "np. GTM-XXXXXX" }
+          ] },
         { "id": "qC", "type": "textarea",    "label": "...", "showIf": { "id": "q8", "value": "A" } }
       ]
     }
@@ -168,6 +173,8 @@ curl -sS -X DELETE "$ZUU_BRIEF_API/api/admin/specs/$ID" -H "X-Admin-Token: $ZUU_
 ```
 
 `showIf`: include a question only when another question's value equals `value`. Use it to ask follow-ups without bloating the form.
+
+`repeater` rows: by default each row is a single text input and the answer is a `string[]`. Add `fields: [{ id, label, placeholder? }, …]` to make a row a small group of labeled inputs — the answer becomes `Array<{ [field.id]: string }>`. Use this for paired data like *tool + code* or *role + name*. `min` / `max` cap row count regardless of mode.
 
 ## Authoring workflow
 
